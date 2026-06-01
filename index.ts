@@ -93,11 +93,7 @@ reg({
     "Ⓨ": "Y", "Ⓩ": "Z",
 });
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/** Remplace les fancy letters par leur équivalent ASCII via la map. */
+/** Replace fancy letter by their equivalent ASCII */
 function decodeFancy(str: string): string {
     let out = "";
     for (const ch of str) out += FANCY_MAP[ch] ?? ch;
@@ -105,8 +101,7 @@ function decodeFancy(str: string): string {
 }
 
 /**
- * Renvoie true si le caractère est un émoji ou fait partie d'une séquence
- * émoji (modificateurs de teinte, joiners ZWJ, sélecteurs de variation…).
+ * Check if the character is an emoji or in a emoji sequence (hue, ZWJ, variation...)
  */
 function isEmojiRelated(cp: number): boolean {
     // Variation selectors & tags
@@ -132,17 +127,38 @@ function isEmojiRelated(cp: number): boolean {
 const ORIGINAL_NAME = Symbol("cleanChannelName.original");
 let editingChannelId: string | null = null;
 
-function toTitleCase(text: string) {
-    return text.toLowerCase().charAt(0).toUpperCase() + text.slice(1);
+/**
+ * Capitalise the first word only in a sentence
+ * @param text {string}
+ * @returns {string}
+ * @example like this = Like this
+ */
+function toTitleCase(text: string): string {
+    const lower = text.toLowerCase();
+    const idx = lower.search(/\p{L}/u);
+    if (idx === -1) return lower;
+    return lower.slice(0, idx) + lower[idx].toUpperCase() + lower.slice(idx + 1);
 }
 
-function toCapitalizeCase(text: string) {
+/**
+ * Capitalize **each** words in a sentence
+ * @example like this = Like This
+ * @param text {string}
+ * @returns {string}
+ */
+function toCapitalizeCase(text: string): string {
     return text.toLowerCase().replace(
-        /(^\p{L}{1})|(\s+\p{L}{1})|(-\p{L}{1})/gu,
+        /(?<=^\P{L}*)\p{L}|(?<=[\s-])\p{L}/gu,
         (char: string) => char.toUpperCase(),
     );
 }
 
+/**
+ * Compute the channel name with using the settings, decoding...
+ * @param name {string} channel name
+ * @param type {number} channel type (DM, groupDM, thread...)
+ * @returns {string}
+ */
 function computeClean(name: string, type: number): string {
     const { replaceHyphen, toTitle, capitalize } = settings.store;
     const s = decodeFancy(name.normalize("NFKC"));
