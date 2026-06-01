@@ -6,7 +6,7 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { Divider } from "@components/Divider";
-import { HeadingSecondary } from "@components/Heading";
+import { HeadingTertiary } from "@components/Heading";
 import { Switch } from "@components/Switch";
 import { OptionType, PluginSettingComponentProps, PluginSettingDef } from "@utils/types";
 import { React } from "@webpack/common";
@@ -35,6 +35,8 @@ export type ChannelTransforms = {
     capitalize: boolean;
 };
 
+type ChannelTransformKey = keyof ChannelTransforms;
+
 const DEFAULT_TRANSFORMS: ChannelTransforms = {
     noFancy: true,
     replaceHyphen: false,
@@ -42,16 +44,23 @@ const DEFAULT_TRANSFORMS: ChannelTransforms = {
     capitalize: false,
 };
 
+const TRANSFORM_LABELS: Record<ChannelTransformKey, string> = {
+    noFancy: "Replace fancy Unicode",
+    replaceHyphen: "Replace Hyphen",
+    toTitle: "To title case",
+    capitalize: "Capitalize Each Words",
+};
+
 const CHANNEL_TYPE_LABELS: Record<ChannelTypeSettingKey, string> = {
-    guildText: "Guild Text (0)",
-    guildVoice: "Guild Voice (2)",
-    guildForum: "Guild Forum (15)",
-    mediaChannel: "Media Channel (16) [Nobody use that]",
-    groupDm: "Group DM (3)",
-    guildCategory: "Guild Category (4)",
-    announcementThread: "Announcement Thread (10)",
-    publicThread: "Public Thread (11)",
-    privateThread: "Private Thread (12)",
+    guildText: "Channel Text",
+    guildVoice: "Voice",
+    guildForum: "Forum",
+    mediaChannel: "Media [Nobody use that]",
+    groupDm: "Group DM",
+    guildCategory: "Category",
+    announcementThread: "Announcement Thread",
+    publicThread: "Public Thread",
+    privateThread: "Private Thread",
 };
 
 const CHANNEL_TYPE_KEYS = Object.keys(CHANNEL_TYPES) as ChannelTypeSettingKey[];
@@ -65,11 +74,11 @@ export function getChannelTypeSettingPrefix(type: number): ChannelTypeSettingKey
 }
 
 function sectionSeparator(title: string) {
-    return React.createElement(
-        "div",
-        null,
-        React.createElement(Divider, null),
-        React.createElement(HeadingSecondary, null, title),
+    return (
+        <div>
+            <Divider />
+            <HeadingTertiary style={{ marginBottom: 0, textAlign: "center" }}>{title}</HeadingTertiary>
+        </div>
     );
 }
 
@@ -88,17 +97,17 @@ function settingKeyForTransforms(prefix: ChannelTypeSettingKey): ChannelTransfor
 }
 
 function renderTransformToggle(label: string, checked: boolean, onChange: (checked: boolean) => void) {
-    return React.createElement(
-        "label",
-        {
-            style: {
+    return (
+        <div
+            style={{
                 alignItems: "center",
                 display: "flex",
                 justifyContent: "space-between",
-            },
-        },
-        React.createElement("span", null, label),
-        React.createElement(Switch, { checked, onChange }),
+            }}
+        >
+            <span>{label}</span>
+            <Switch checked={checked} onChange={onChange} />
+        </div>
     );
 }
 
@@ -116,19 +125,19 @@ function createChannelTransformsComponent(settingKey: ChannelTransformsSettingKe
             setValue(next);
         };
 
-        return React.createElement(
-            "div",
-            {
-                style: {
+        return (
+            <div
+                style={{
                     display: "grid",
-                    gap: 8,
-                    marginTop: 8,
-                },
-            },
-            renderTransformToggle("No Fancy", current.noFancy, checked => update({ noFancy: checked })),
-            renderTransformToggle("Replace Hyphen", current.replaceHyphen, checked => update({ replaceHyphen: checked })),
-            renderTransformToggle("To Title", current.toTitle, checked => update({ toTitle: checked }, "toTitle")),
-            renderTransformToggle("Capitalize", current.capitalize, checked => update({ capitalize: checked }, "capitalize")),
+                    gap: 2,
+                    marginTop: 2
+                }}
+            >
+                {renderTransformToggle(TRANSFORM_LABELS.noFancy, current.noFancy, checked => update({ noFancy: checked }))}
+                {renderTransformToggle(TRANSFORM_LABELS.replaceHyphen, current.replaceHyphen, checked => update({ replaceHyphen: checked }))}
+                {renderTransformToggle(TRANSFORM_LABELS.toTitle, current.toTitle, checked => update({ toTitle: checked }, "toTitle"))}
+                {renderTransformToggle(TRANSFORM_LABELS.capitalize, current.capitalize, checked => update({ capitalize: checked }, "capitalize"))}
+            </div>
         );
     };
 }
