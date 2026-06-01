@@ -131,14 +131,19 @@ function toCapitalizeCase(text: string): string {
  * Compute the channel name with using the settings, decoding...
  */
 function computeClean(name: string, type: number): string {
-	const { replaceHyphen, toTitle, capitalize } = getTransformsForChannelType(type);
-	const s = decodeFancy(name.normalize("NFKC"));
-	let filtered = "";
-	for (const ch of s) {
-		const cp = ch.codePointAt(0)!;
-		if (cp <= 0x024F || isEmojiRelated(cp))
-			filtered += ch;
+	const { noFancy, replaceHyphen, toTitle, capitalize } = getTransformsForChannelType(type);
+	let filtered = name;
+
+	if (noFancy) {
+		const s = decodeFancy(name.normalize("NFKC"));
+		filtered = "";
+		for (const ch of s) {
+			const cp = ch.codePointAt(0)!;
+			if (cp <= 0x024F || isEmojiRelated(cp))
+				filtered += ch;
+		}
 	}
+
 	const isText = getChannelTypeSettingPrefix(type) != null;
 	const sep = isText ? " " : "-";
 	let cleaned = filtered

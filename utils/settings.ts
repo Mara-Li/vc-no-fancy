@@ -27,12 +27,14 @@ export type ChannelTypeSettingKey = keyof typeof CHANNEL_TYPES;
 type ChannelTransformsSettingKey = `${ChannelTypeSettingKey}Transforms`;
 
 export type ChannelTransforms = {
+	noFancy: boolean;
 	replaceHyphen: boolean;
 	toTitle: boolean;
 	capitalize: boolean;
 };
 
 const DEFAULT_TRANSFORMS: ChannelTransforms = {
+	noFancy: true,
 	replaceHyphen: false,
 	toTitle: false,
 	capitalize: false,
@@ -121,6 +123,7 @@ function createChannelTransformsComponent(settingKey: ChannelTransformsSettingKe
 					marginTop: 8,
 				},
 			},
+			renderTransformToggle("No Fancy", current.noFancy, checked => update({ noFancy: checked })),
 			renderTransformToggle("Replace Hyphen", current.replaceHyphen, checked => update({ replaceHyphen: checked })),
 			renderTransformToggle("To Title", current.toTitle, checked => update({ toTitle: checked }, "toTitle")),
 			renderTransformToggle("Capitalize", current.capitalize, checked => update({ capitalize: checked }, "capitalize")),
