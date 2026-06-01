@@ -102,7 +102,8 @@ function renderTransformToggle(label: string, checked: boolean, onChange: (check
 
 function createChannelTransformsComponent(settingKey: ChannelTransformsSettingKey) {
 	return ({ setValue }: PluginSettingComponentProps) => {
-		const current = (settings.store[settingKey] as ChannelTransforms | undefined) ?? DEFAULT_TRANSFORMS;
+		const stored = settings.store[settingKey] as Partial<ChannelTransforms> | undefined;
+		const current: ChannelTransforms = { ...DEFAULT_TRANSFORMS, ...(stored ?? {}) };
 
 		const update = (patch: Partial<ChannelTransforms>, changedKey?: keyof Pick<ChannelTransforms, "toTitle" | "capitalize">) => {
 			let next = { ...current, ...patch };
@@ -149,7 +150,7 @@ function buildSettingsDefinition(): Record<string, PluginSettingDef> {
 					transformsKey,
 					{
 						type: OptionType.COMPONENT,
-						default: DEFAULT_TRANSFORMS,
+						default: { ...DEFAULT_TRANSFORMS },
 						component: createChannelTransformsComponent(transformsKey),
 					} satisfies PluginSettingDef,
 				],
@@ -163,8 +164,9 @@ export const settings = definePluginSettings(buildSettingsDefinition());
 export function getTransformsForChannelType(type: number): ChannelTransforms {
 	const prefix = getChannelTypeSettingPrefix(type);
 
-	if (!prefix) return DEFAULT_TRANSFORMS;
+	if (!prefix) return { ...DEFAULT_TRANSFORMS };
 
 	const transformsKey = settingKeyForTransforms(prefix);
-	return (settings.store[transformsKey] as ChannelTransforms | undefined) ?? DEFAULT_TRANSFORMS;
+	const stored = settings.store[transformsKey] as Partial<ChannelTransforms> | undefined;
+	return { ...DEFAULT_TRANSFORMS, ...(stored ?? {}) };
 }

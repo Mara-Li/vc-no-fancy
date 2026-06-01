@@ -16,7 +16,7 @@ import {
 } from "./utils/uniformize";
 
 export default definePlugin({
-	name: "No Fancy Channel",
+	name: "NoFancyChannel",
 	authors: [Devs.AutumnVN, { name: "Mara-Li", id: 189390243676422144n }],
 	settings,
 	description: "Normalize channel name to remove fancy Unicode characters, allowing to search for them in autocomplete and search. Based on CleanChannelName.",

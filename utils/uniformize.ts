@@ -7,7 +7,7 @@
 import { Channel } from "@vencord/discord-types";
 import { ChannelStore } from "@webpack/common";
 
-import { getChannelTypeSettingPrefix, getTransformsForChannelType } from "./settings";
+import { getTransformsForChannelType } from "./settings";
 
 const FANCY_MAP: Record<string, string> = {};
 
@@ -144,7 +144,9 @@ function computeClean(name: string, type: number): string {
 		}
 	}
 
-	const isText = getChannelTypeSettingPrefix(type) != null;
+	// Keep legacy behavior for search/autocomplete compatibility:
+	// only these types use a space separator by default.
+	const isText = [2, 3, 4, 10, 11, 12].includes(type);
 	const sep = isText ? " " : "-";
 	let cleaned = filtered
 		.replace(/\s+/g, sep)
