@@ -43,10 +43,9 @@ export function patchChannel(channel?: Channel): Channel | undefined {
 export default definePlugin({
     name: "Channel Polish",
     authors: [Devs.AutumnVN, { name: "Mara-Li", id: 189390243676422144n }],
-    description: "Normalize channel name to remove fancy Unicode characters, allowing to search for them in autocomplete and search. Also include dashless and options per channel type!\nBased on CleanChannelName.",
-    tags: ["Appearance", "Customisation", "Chat", "Emotes", "Servers"],
+    description: "Normalize channel name to remove fancy Unicode characters, remove hyphen and capitalize (or title case). Based on cleanChannelName",
+    tags: ["Appearance", "Customisation", "Chat", "Servers"],
     settings,
-
     patches: [
         {
             find: "loadAllGuildAndPrivateChannelsFromDisk(){",
