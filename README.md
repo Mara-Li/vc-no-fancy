@@ -37,14 +37,6 @@ Example:
 |Mention|![Before](https://i.imgur.com/6UsiMGA.png)|![After](https://i.imgur.com/jaL0PqV.png)|
 |Quick switcher|![Before (trolling version)](https://i.imgur.com/OYv9Ye2.png) ![Before (copy pasted name)](https://i.imgur.com/zp9GcKO.png)|![After](https://i.imgur.com/BY9Ezo4.png)|
 
-## Options
-It also add useful options like:
-- Removing hyphen: Replace all `-` to a space in channel name
-- To title : Capitalize the first letter of the channel
-- Capitalize : Capitalize the first letter of **each word** in the channel.
-
-To title and capitalize can't be used together.
-
 ## Why This Matters
 
 Many Discord users and servers use stylized Unicode for aesthetic purposes.
