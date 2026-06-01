@@ -11,7 +11,7 @@ tldr:
 - `cd` into it
 - `git clone https://github.com/Mara-Li/vc-no-fancy src/userplugins/vc-no-fancy`
 - `pnpm build`
-- `pnpm inject`
+- `pnpm inject` <- not needed if you use equibop
 
 ## Overview
 
@@ -30,19 +30,12 @@ Example:
 `𝑳𝒊𝒌𝒆-𝑻𝒉𝒊𝒔` → `Like-this`
 
 ### Example
-#### Channel list
-![Before](https://i.imgur.com/ypGcBhw.png)
-![After](https://i.imgur.com/aBYIj1s.png)
 
-#### Mention
-![Before](https://i.imgur.com/6UsiMGA.png)
-![After](https://i.imgur.com/jaL0PqV.png)
-
-#### Quick-Switcher
-
-![Before (trolling version)](https://i.imgur.com/OYv9Ye2.png)
-![Before (copy pasted name)](https://i.imgur.com/zp9GcKO.png)
-![After](https://i.imgur.com/BY9Ezo4.png)
+|Description|Before|After|
+|-|-|-|
+|Channel list|![Before](https://i.imgur.com/ypGcBhw.png)|![After](https://i.imgur.com/aBYIj1s.png)|
+|Mention|![Before](https://i.imgur.com/6UsiMGA.png)|![After](https://i.imgur.com/jaL0PqV.png)|
+|Quick switcher|![Before (trolling version)](https://i.imgur.com/OYv9Ye2.png) ![Before (copy pasted name)](https://i.imgur.com/zp9GcKO.png)|![After](https://i.imgur.com/BY9Ezo4.png)|
 
 ## Options
 It also add useful options like:
