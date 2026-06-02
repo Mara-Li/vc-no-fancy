@@ -48,6 +48,19 @@ However, these characters can break:
 
 This plugin restores predictable behavior without forcing users to rename their channels.
 
+## Options
+Each text channels have multiple option:
+- No fancy unicode: Remove fancy unicode (true by default)
+- Remove hyphen (useful for channel text, not for categories or thread but...) and replace with space
+- Title case : The **first** word (only!) will have a uppercase. Ex: "hello world" -> "Hello world"
+- Capitalize : **Each** words of a sentence will be uppercase. Ex: "hello world" -> "Hello Word"
+
+## Compatibility
+
+The plugin is not compatible with:
+- CleanChannelName (ofc)
+- FrequentQuickSwitcher (dunno why, but the searching is broken)
+
 ## Credits
 
 * Plugin author: **Mara-Li**, **AutumnVN**
