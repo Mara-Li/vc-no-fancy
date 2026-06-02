@@ -101,6 +101,7 @@ function isEmojiRelated(cp: number): boolean {
     if (cp >= 0x25A0 && cp <= 0x25FF) return true;
     if (cp >= 0x2B00 && cp <= 0x2BFF) return true;
     if (cp >= 0x3000 && cp <= 0x303F) return true;
+    if (cp >= 0x2000 && cp <= 0x206F) return true;
     if (cp === 0x00A9 || cp === 0x00AE) return true;
     if (cp === 0x2122) return true;
     return false;
