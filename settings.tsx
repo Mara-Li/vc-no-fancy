@@ -6,7 +6,7 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { Divider } from "@components/Divider";
-import { HeadingTertiary } from "@components/Heading";
+import { Heading } from "@components/Heading";
 import { Switch } from "@components/Switch";
 import { OptionType, PluginSettingComponentProps, PluginSettingDef } from "@utils/types";
 import { React } from "@webpack/common";
@@ -77,7 +77,7 @@ function sectionSeparator(title: string) {
     return (
         <div>
             <Divider />
-            <HeadingTertiary style={{ marginBottom: 0, textAlign: "center" }}>{title}</HeadingTertiary>
+            <Heading tag="h6" style={{ marginBottom: 0, textAlign: "center" }}>{title}</Heading>
         </div>
     );
 }
