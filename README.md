@@ -55,6 +55,19 @@ Each text channels have multiple option:
 - Title case : The **first** word (only!) will have a uppercase. Ex: "hello world" -> "Hello world"
 - Capitalize : **Each** words of a sentence will be uppercase. Ex: "hello world" -> "Hello Word"
 
+- Kept characters : Characters to keep when removing fancy unicode, separated by commas (ex: `・,┃`). Empty by default.
+
+There is a global list on the first settings page. A channel type with its own list uses it **instead of** the global one; a channel type with an empty list uses the global one.
+
+### Per server
+
+In the plugin settings, open **Per server settings** and pick a server to change every option (kept characters included) for this server only.
+
+You can also right click on a server (or click its name) and open **Channel Polish** to:
+- Disable the plugin on this server
+- Override the options of each channel type for this server
+- Reset the server to the global options
+
 ## Compatibility
 
 The plugin is not compatible with:

@@ -5,11 +5,11 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { Divider } from "@components/Divider";
-import { Heading } from "@components/Heading";
-import { Switch } from "@components/Switch";
-import { OptionType, PluginSettingComponentProps, PluginSettingDef } from "@utils/types";
+import { OptionType, PluginSettingDef } from "@utils/types";
 import { React } from "@webpack/common";
+
+import { SettingsPages } from "./settingsPages";
+import { emitChannelStoreChange } from "./utils";
 
 export const CHANNEL_TYPES = {
     guildText: 0,
@@ -33,25 +33,32 @@ export type ChannelTransforms = {
     replaceHyphen: boolean;
     toTitle: boolean;
     capitalize: boolean;
+    keptCharacters: string;
 };
 
-type ChannelTransformKey = keyof ChannelTransforms;
+type ChannelTransformKey = Exclude<keyof ChannelTransforms, "keptCharacters">;
+
+export type GuildSettings = {
+    disabled?: boolean;
+    overrides?: Partial<Record<ChannelTypeSettingKey, ChannelTransforms>>;
+};
 
 const DEFAULT_TRANSFORMS: ChannelTransforms = {
     noFancy: true,
     replaceHyphen: false,
     toTitle: false,
     capitalize: false,
+    keptCharacters: "",
 };
 
-const TRANSFORM_LABELS: Record<ChannelTransformKey, string> = {
+export const TRANSFORM_LABELS: Record<ChannelTransformKey, string> = {
     noFancy: "Replace fancy Unicode",
     replaceHyphen: "Replace Hyphen",
     toTitle: "To title case",
     capitalize: "Capitalize Each Words",
 };
 
-const CHANNEL_TYPE_LABELS: Record<ChannelTypeSettingKey, string> = {
+export const CHANNEL_TYPE_LABELS: Record<ChannelTypeSettingKey, string> = {
     guildText: "Channel Text",
     guildVoice: "Voice",
     guildForum: "Forum",
@@ -63,28 +70,21 @@ const CHANNEL_TYPE_LABELS: Record<ChannelTypeSettingKey, string> = {
     privateThread: "Private Thread",
 };
 
-const CHANNEL_TYPE_KEYS = Object.keys(CHANNEL_TYPES) as ChannelTypeSettingKey[];
+export const CHANNEL_TYPE_KEYS = Object.keys(CHANNEL_TYPES) as ChannelTypeSettingKey[];
 
 const CHANNEL_TYPE_BY_VALUE = new Map<number, ChannelTypeSettingKey>(
     CHANNEL_TYPE_KEYS.map(key => [CHANNEL_TYPES[key], key]),
 );
 
+export const GUILD_CHANNEL_TYPE_KEYS = CHANNEL_TYPE_KEYS.filter(key => key !== "groupDm");
+
 export function getChannelTypeSettingPrefix(type: number): ChannelTypeSettingKey | null {
     return CHANNEL_TYPE_BY_VALUE.get(type) ?? null;
 }
 
-function sectionSeparator(title: string) {
-    return (
-        <div>
-            <Divider />
-            <Heading tag="h6" style={{ marginBottom: 0, textAlign: "center" }}>{title}</Heading>
-        </div>
-    );
-}
-
-function withMutuallyExclusiveTransforms(
+export function withMutuallyExclusiveTransforms(
     transforms: ChannelTransforms,
-    changedKey: keyof Pick<ChannelTransforms, "toTitle" | "capitalize">,
+    changedKey: ChannelTransformKey,
 ): ChannelTransforms {
     if (!transforms.toTitle || !transforms.capitalize) return transforms;
 
@@ -92,90 +92,50 @@ function withMutuallyExclusiveTransforms(
     return { ...transforms, toTitle: false };
 }
 
-function settingKeyForTransforms(prefix: ChannelTypeSettingKey): ChannelTransformsSettingKey {
+export function settingKeyForTransforms(prefix: ChannelTypeSettingKey): ChannelTransformsSettingKey {
     return `${prefix}Transforms`;
 }
 
-function renderTransformToggle(label: string, checked: boolean, onChange: (checked: boolean) => void) {
-    return (
-        <div
-            style={{
-                alignItems: "center",
-                display: "flex",
-                justifyContent: "space-between",
-            }}
-        >
-            <span>{label}</span>
-            <Switch checked={checked} onChange={onChange} />
-        </div>
-    );
+export function updateGuild(guildId: string, patch: Partial<GuildSettings>) {
+    const { guilds } = settings.plain;
+    settings.store.guilds = { ...guilds, [guildId]: { ...guilds?.[guildId], ...patch } };
+    emitChannelStoreChange();
 }
 
-function createChannelTransformsComponent(settingKey: ChannelTransformsSettingKey) {
-    return ({ setValue }: PluginSettingComponentProps) => {
-        const current = (settings.store[settingKey] as ChannelTransforms | undefined) ?? DEFAULT_TRANSFORMS;
-
-        const update = (patch: Partial<ChannelTransforms>, changedKey?: keyof Pick<ChannelTransforms, "toTitle" | "capitalize">) => {
-            let next = { ...current, ...patch };
-
-            if (changedKey) {
-                next = withMutuallyExclusiveTransforms(next, changedKey);
-            }
-
-            setValue(next);
-        };
-
-        return (
-            <div
-                style={{
-                    display: "grid",
-                    gap: 2,
-                    marginTop: 2
-                }}
-            >
-                {renderTransformToggle(TRANSFORM_LABELS.noFancy, current.noFancy, checked => update({ noFancy: checked }))}
-                {renderTransformToggle(TRANSFORM_LABELS.replaceHyphen, current.replaceHyphen, checked => update({ replaceHyphen: checked }))}
-                {renderTransformToggle(TRANSFORM_LABELS.toTitle, current.toTitle, checked => update({ toTitle: checked }, "toTitle"))}
-                {renderTransformToggle(TRANSFORM_LABELS.capitalize, current.capitalize, checked => update({ capitalize: checked }, "capitalize"))}
-            </div>
-        );
-    };
+function buildSettingsDefinition() {
+    return Object.fromEntries<PluginSettingDef>(
+        CHANNEL_TYPE_KEYS.map(prefix => [
+            settingKeyForTransforms(prefix),
+            {
+                type: OptionType.CUSTOM,
+                description: "Transforms applied to this channel type.",
+                default: DEFAULT_TRANSFORMS,
+            } satisfies PluginSettingDef,
+        ]),
+    ) as Record<ChannelTransformsSettingKey, PluginSettingDef>;
 }
 
-function buildSettingsDefinition(): Record<string, PluginSettingDef> {
-    return Object.fromEntries(
-        CHANNEL_TYPE_KEYS.flatMap(prefix => {
-            const headerKey = `${prefix}Header`;
-            const transformsKey = settingKeyForTransforms(prefix);
+export const settings = definePluginSettings({
+    ...buildSettingsDefinition(),
+    keptCharacters: {
+        type: OptionType.CUSTOM,
+        description: "Characters to keep for every channel type without its own list.",
+        default: "",
+    },
+    pages: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsPages />,
+    },
+})
+    .withPrivateSettings<{ guilds?: Record<string, GuildSettings>; }>();
 
-            return [
-                [
-                    headerKey,
-                    {
-                        type: OptionType.COMPONENT,
-                        component: () => sectionSeparator(CHANNEL_TYPE_LABELS[prefix]),
-                    } satisfies PluginSettingDef,
-                ],
-                [
-                    transformsKey,
-                    {
-                        type: OptionType.COMPONENT,
-                        default: DEFAULT_TRANSFORMS,
-                        component: createChannelTransformsComponent(transformsKey),
-                    } satisfies PluginSettingDef,
-                ],
-            ];
-        }),
-    );
+export function getTransforms(prefix: ChannelTypeSettingKey, guildId?: string): ChannelTransforms {
+    const override = guildId ? settings.store.guilds?.[guildId]?.overrides?.[prefix] : undefined;
+    return { ...DEFAULT_TRANSFORMS, ...settings.store[settingKeyForTransforms(prefix)], ...override };
 }
 
-export const settings = definePluginSettings(buildSettingsDefinition());
-
-export function getTransformsForChannelType(type: number): ChannelTransforms {
+export function getTransformsForChannelType(type: number, guildId?: string): ChannelTransforms {
     const prefix = getChannelTypeSettingPrefix(type);
 
-    if (!prefix) return DEFAULT_TRANSFORMS;
-
-    const transformsKey = settingKeyForTransforms(prefix);
-    return (settings.store[transformsKey] as ChannelTransforms | undefined) ?? DEFAULT_TRANSFORMS;
+    return prefix ? getTransforms(prefix, guildId) : DEFAULT_TRANSFORMS;
 }

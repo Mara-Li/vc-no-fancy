@@ -8,6 +8,7 @@ import definePlugin from "@utils/types";
 import type { Channel } from "@vencord/discord-types";
 
 import { Devs } from "../../utils";
+import { guildContextMenu } from "./guildMenu";
 import { settings } from "./settings";
 import { emitChannelStoreChange, transformChannelName } from "./utils";
 const ORIGINAL_NAME = Symbol("channelPatch.original");
@@ -30,8 +31,8 @@ export function patchChannel(channel?: Channel): Channel | undefined {
         get() {
             const originalName = mutableChannel[ORIGINAL_NAME];
             if (originalName == null) return "";
-            if (editingChannelId === channel.id) return originalName;
-            return transformChannelName(originalName, channel.type);
+            if (editingChannelId === channel.id || settings.store.guilds?.[channel.guild_id]?.disabled) return originalName;
+            return transformChannelName(originalName, channel.type, channel.guild_id);
         },
         set(value: string) {
             mutableChannel[ORIGINAL_NAME] = value;
@@ -46,6 +47,10 @@ export default definePlugin({
     description: "Normalize channel name to remove fancy Unicode characters, remove hyphen and capitalize (or title case). Based on cleanChannelName",
     tags: ["Appearance", "Customisation", "Chat", "Servers"],
     settings,
+    contextMenus: {
+        "guild-context": guildContextMenu,
+        "guild-header-popout": guildContextMenu,
+    },
     patches: [
         {
             find: "loadAllGuildAndPrivateChannelsFromDisk(){",

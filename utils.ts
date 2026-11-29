@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { escapeRegExp } from "@utils/text";
 import { ChannelStore } from "@webpack/common";
 
-import { getTransformsForChannelType } from "./settings";
+import { getTransformsForChannelType, settings } from "./settings";
 
 const FANCY_MAP: Record<string, string> = {};
 
@@ -107,8 +108,9 @@ function isEmojiRelated(cp: number): boolean {
     return false;
 }
 
-function uniformizeFancy(value: string): string {
-    const normalized = decodeFancy(value.normalize("NFKC"));
+function filterFancy(value: string): string {
+    // Removed before NFKC, which would turn them into regular punctuation (︙ into three dots)
+    const normalized = decodeFancy(value.replace(/[⁞︐-︙︰-﹏]/g, "").normalize("NFKC"));
     let filtered = "";
 
     for (const ch of normalized) {
@@ -119,7 +121,15 @@ function uniformizeFancy(value: string): string {
         }
     }
 
-    return filtered || value;
+    return filtered;
+}
+
+function uniformizeFancy(value: string, keptCharacters: string): string {
+    const kept = keptCharacters.split(",").map(c => c.trim()).filter(Boolean);
+    if (!kept.length) return filterFancy(value) || value;
+
+    const parts = value.split(new RegExp(`(${kept.map(escapeRegExp).join("|")})`));
+    return parts.map((part, i) => i % 2 ? part : filterFancy(part)).join("") || value;
 }
 
 function toTitleCase(value: string): string {
@@ -133,17 +143,17 @@ function toTitleCase(value: string): string {
 function capitalize(value: string): string {
     if (!value) return value;
     return value.toLowerCase().replace(
-        /(?<=^\P{L}*)\p{L}|(?<=[\s-])\p{L}/gu,
+        /(?<=^\P{L}*)\p{L}|(?<=[\s\-・┃])\p{L}/gu,
         (char: string) => char.toUpperCase(),
     );
 }
 
-export function transformChannelName(name: string, type: number): string {
-    const transforms = getTransformsForChannelType(type);
+export function transformChannelName(name: string, type: number, guildId?: string): string {
+    const transforms = getTransformsForChannelType(type, guildId);
     let next = name;
 
     if (transforms.noFancy) {
-        next = uniformizeFancy(next);
+        next = uniformizeFancy(next, transforms.keptCharacters || settings.store.keptCharacters);
     }
 
     if (transforms.replaceHyphen) {
