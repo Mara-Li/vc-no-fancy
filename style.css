@@ -1,0 +1,33 @@
+.vc-channel-polish-page {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.vc-channel-polish-start {
+    align-self: flex-start;
+}
+
+.vc-channel-polish-list {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.vc-channel-polish-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    color: var(--text-default);
+    cursor: pointer;
+}
+
+.vc-channel-polish-row + .vc-channel-polish-row {
+    border-top: 1px solid var(--border-subtle);
+}
+
+.vc-channel-polish-row:hover {
+    background: var(--card-secondary-bg);
+}
