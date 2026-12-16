@@ -5,11 +5,9 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { OptionType, PluginSettingDef } from "@utils/types";
-import { React } from "@webpack/common";
+import { OptionType } from "@utils/types";
 
-import { SettingsPages } from "./settingsPages";
-import { emitChannelStoreChange } from "./utils";
+import { onSettingsAction, renderSettings } from "./settingsPages";
 
 export const CHANNEL_TYPES = {
     guildText: 0,
@@ -36,7 +34,7 @@ export type ChannelTransforms = {
     keptCharacters: string;
 };
 
-type ChannelTransformKey = Exclude<keyof ChannelTransforms, "keptCharacters">;
+export type ChannelTransformKey = Exclude<keyof ChannelTransforms, "keptCharacters">;
 
 export type GuildSettings = {
     disabled?: boolean;
@@ -57,6 +55,8 @@ export const TRANSFORM_LABELS: Record<ChannelTransformKey, string> = {
     toTitle: "To title case",
     capitalize: "Capitalize Each Words",
 };
+
+export const TRANSFORM_KEYS = Object.keys(TRANSFORM_LABELS) as ChannelTransformKey[];
 
 export const CHANNEL_TYPE_LABELS: Record<ChannelTypeSettingKey, string> = {
     guildText: "Channel Text",
@@ -96,23 +96,17 @@ export function settingKeyForTransforms(prefix: ChannelTypeSettingKey): ChannelT
     return `${prefix}Transforms`;
 }
 
-export function updateGuild(guildId: string, patch: Partial<GuildSettings>) {
-    const { guilds } = settings.plain;
-    settings.store.guilds = { ...guilds, [guildId]: { ...guilds?.[guildId], ...patch } };
-    emitChannelStoreChange();
-}
-
 function buildSettingsDefinition() {
-    return Object.fromEntries<PluginSettingDef>(
+    return Object.fromEntries(
         CHANNEL_TYPE_KEYS.map(prefix => [
             settingKeyForTransforms(prefix),
             {
                 type: OptionType.CUSTOM,
                 description: "Transforms applied to this channel type.",
                 default: DEFAULT_TRANSFORMS,
-            } satisfies PluginSettingDef,
+            },
         ]),
-    ) as Record<ChannelTransformsSettingKey, PluginSettingDef>;
+    ) as Record<ChannelTransformsSettingKey, Equicord.CustomOption<ChannelTransforms>>;
 }
 
 export const settings = definePluginSettings({
@@ -120,14 +114,33 @@ export const settings = definePluginSettings({
     keptCharacters: {
         type: OptionType.CUSTOM,
         description: "Characters to keep for every channel type without its own list.",
-        default: "",
+        default: "" as string,
+    },
+    guilds: {
+        type: OptionType.CUSTOM,
+        description: "Per server settings.",
+        default: {} as Record<string, GuildSettings>,
     },
     pages: {
         type: OptionType.COMPONENT,
-        component: () => <SettingsPages />,
+        description: "Changes apply to channels received after a restart.",
+        render: renderSettings,
+        onAction: onSettingsAction,
     },
-})
-    .withPrivateSettings<{ guilds?: Record<string, GuildSettings>; }>();
+});
+
+export function updateGuild(guildId: string, patch: Partial<GuildSettings>) {
+    const { guilds } = settings.plain;
+    settings.store.guilds = { ...guilds, [guildId]: { ...guilds?.[guildId], ...patch } };
+}
+
+export function setTransforms(prefix: ChannelTypeSettingKey, next: ChannelTransforms, guildId?: string) {
+    if (guildId) {
+        updateGuild(guildId, { overrides: { ...settings.plain.guilds?.[guildId]?.overrides, [prefix]: next } });
+    } else {
+        settings.store[settingKeyForTransforms(prefix)] = next;
+    }
+}
 
 export function getTransforms(prefix: ChannelTypeSettingKey, guildId?: string): ChannelTransforms {
     const override = guildId ? settings.store.guilds?.[guildId]?.overrides?.[prefix] : undefined;
@@ -138,4 +151,8 @@ export function getTransformsForChannelType(type: number, guildId?: string): Cha
     const prefix = getChannelTypeSettingPrefix(type);
 
     return prefix ? getTransforms(prefix, guildId) : DEFAULT_TRANSFORMS;
+}
+
+export function isGuildDisabled(guildId?: string): boolean {
+    return Boolean(guildId && settings.store.guilds?.[guildId]?.disabled);
 }

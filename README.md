@@ -1,17 +1,19 @@
 # No Fancy
 
-A Vencord/Equicord userplugin that normalizes fancy Unicode characters in channel names and search queries.
+A plugin for [Equicord 2 (Phoenix)](https://github.com/Equicord/Equicord-2) that normalizes fancy Unicode characters in channel names.
 
-Follow [install userplugins](https://docs.equicord.org/plugins) to use.
+> [!NOTE]
+> This is the `phoenix` branch. The plugin for the Equicord/Vencord web client is on the `main` branch.
 
-Also you can use [two python script i wrote to quickly update userplugins & build Equicord](https://gist.github.com/Mara-Li/e1d902e9141943a712bb0428f00d9374)
+Plugins are bundled in the loader, so you need to build Equicord 2:
+- Clone Equicord 2 and `cd` into it
+- `git clone -b phoenix https://github.com/Mara-Li/vc-no-fancy plugins/channelPolish`
+- `pnpm --dir plugins run bundle`
+- `cargo build --release`
 
-tldr:
-- Clone Equicord/Vencord
-- `cd` into it
-- `git clone https://github.com/Mara-Li/vc-no-fancy src/userplugins/vc-no-fancy`
-- `pnpm build`
-- `pnpm inject` <- not needed if you use equibop
+With a loader built with the `dev` feature, you can also copy `dist/plugins/channelPolish.js` in the `plugins` folder of the Equicord folder instead of rebuilding.
+
+Settings from the Equicord version (`Channel Polish`) are migrated.
 
 ## Overview
 
@@ -67,6 +69,14 @@ You can also right click on a server (or click its name) and open **Channel Poli
 - Disable the plugin on this server
 - Override the options of each channel type for this server
 - Reset the server to the global options
+
+## Limitations on Phoenix
+
+Phoenix has no Flux stores to patch, so the names are rewritten in the gateway events (`READY`, `GUILD_CREATE`, `CHANNEL_*`, `THREAD_*`) before Phoenix sees them, like CleanChannelName does:
+- A change of settings applies to channels received after a restart (a **Restart** button is in the settings).
+- Phoenix may keep the polished names in its cache until Discord sends the channels again.
+- The polished name is shown while editing a channel. If you save it without changing the name, the original name is sent to Discord.
+- Context menus and the edit protection are Windows only for now (Phoenix limitation).
 
 ## Compatibility
 

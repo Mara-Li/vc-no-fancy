@@ -4,10 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { escapeRegExp } from "@utils/text";
-import { ChannelStore } from "@webpack/common";
-
-import { getTransformsForChannelType, settings } from "./settings";
+import { getTransformsForChannelType, isGuildDisabled, settings } from "./settings";
 
 const FANCY_MAP: Record<string, string> = {};
 
@@ -78,9 +75,8 @@ registerMap({
     "Ⓨ": "Y", "Ⓩ": "Z",
 });
 
-export function emitChannelStoreChange() {
-    const store = ChannelStore as { emitChange?: () => void; };
-    store.emitChange?.();
+function escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function decodeFancy(value: string): string {
@@ -169,4 +165,44 @@ export function transformChannelName(name: string, type: number, guildId?: strin
     }
 
     return next || name;
+}
+
+// Original names of the channels we renamed, to send them back when a channel is edited
+const originals = new Map<string, { original: string; polished: string; }>();
+
+export function polishChannel(channel: any, guildId?: string): boolean {
+    if (!channel || typeof channel.id !== "string" || typeof channel.name !== "string" || !channel.name) return false;
+
+    const channelGuildId: string | undefined = channel.guild_id ?? guildId;
+    const polished = isGuildDisabled(channelGuildId)
+        ? channel.name
+        : transformChannelName(channel.name, Number(channel.type) || 0, channelGuildId);
+
+    if (polished === channel.name) {
+        originals.delete(channel.id);
+        return false;
+    }
+
+    originals.set(channel.id, { original: channel.name, polished });
+    channel.name = polished;
+    return true;
+}
+
+export function polishChannels(channels: unknown, guildId?: string): boolean {
+    if (!Array.isArray(channels)) return false;
+
+    let changed = false;
+    for (const channel of channels) {
+        if (polishChannel(channel, guildId)) changed = true;
+    }
+    return changed;
+}
+
+export function getOriginalName(channelId: string, name: string): string | undefined {
+    const entry = originals.get(channelId);
+    return entry?.polished === name ? entry.original : undefined;
+}
+
+export function clearOriginalNames() {
+    originals.clear();
 }
