@@ -6,6 +6,7 @@
 
 import { migratePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
+import { log } from "@utils/Logger";
 import definePlugin from "@utils/types";
 
 import { registerGuildMenus } from "./guildMenu";
@@ -15,6 +16,23 @@ import { polishChannel, polishChannels } from "./utils";
 migratePluginSettings("ChannelPolish", "Channel Polish");
 
 const cleanups: (() => void)[] = [];
+
+// Diagnostic: counts only, no channel names
+function logReady(data: any) {
+    const guilds: any[] = Array.isArray(data?.guilds) ? data.guilds : [];
+    const count = (list: unknown) => Array.isArray(list) ? list.length : 0;
+    let partial = 0, unavailable = 0, channels = 0, threads = 0, partialChannels = 0;
+
+    for (const guild of guilds) {
+        if (guild?.data_mode === "partial") partial++;
+        if (guild?.unavailable) unavailable++;
+        channels += count(guild?.channels);
+        threads += count(guild?.threads);
+        partialChannels += count(guild?.partial_updates?.channels);
+    }
+
+    log.info(`ChannelPolish READY: ${guilds.length} guilds (${partial} partial, ${unavailable} unavailable), ${channels} channels, ${threads} threads, ${partialChannels} partial_updates channels`);
+}
 
 definePlugin({
     name: "ChannelPolish",
@@ -42,6 +60,7 @@ definePlugin({
                     if (polishChannels(guild?.partial_updates?.channels, guild?.id)) changed = true;
                 }
             }
+            logReady(data);
             if (changed) return data;
         },
         GUILD_CREATE(data: any) {
