@@ -38,6 +38,8 @@ definePlugin({
                 for (const guild of data.guilds) {
                     if (polishChannels(guild?.channels, guild?.id)) changed = true;
                     if (polishChannels(guild?.threads, guild?.id)) changed = true;
+                    // Guilds cached by Phoenix only carry the channels changed since then
+                    if (polishChannels(guild?.partial_updates?.channels, guild?.id)) changed = true;
                 }
             }
             if (changed) return data;

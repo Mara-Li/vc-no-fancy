@@ -74,6 +74,8 @@ You can also right click on a server (or click its name) and open **Channel Poli
 
 Like CleanChannelName, the names are rewritten in the gateway events (`READY`, `GUILD_CREATE`, `CHANNEL_CREATE`, `CHANNEL_UPDATE`, `THREAD_CREATE`, `THREAD_UPDATE`, `THREAD_LIST_SYNC`) before Phoenix sees them.
 
+For the servers Phoenix has in cache, `READY` only carries the channels changed since then (`partial_updates.channels`). The other channels are read from Phoenix's cache and keep their name until Discord sends them again (for example when the channel is renamed).
+
 Context menus are Windows only for now (Phoenix limitation).
 
 ## Compatibility
