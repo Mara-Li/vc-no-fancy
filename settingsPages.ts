@@ -5,7 +5,6 @@
  */
 
 import { GuildStore } from "@api/Stores";
-import { relaunch } from "@utils/native";
 
 import {
     CHANNEL_TYPE_KEYS,
@@ -58,13 +57,6 @@ function linkList(rows: { label: string; action: string; }[]): UiNode {
 
 function typeLinks(prefixes: ChannelTypeSettingKey[]): UiNode {
     return linkList(prefixes.map(key => ({ label: CHANNEL_TYPE_LABELS[key], action: `open:${key}` })));
-}
-
-function restartNotice(): UiNode[] {
-    return [
-        { type: "notice", color: "info", text: "Channel names are rewritten when Discord sends them: restart to apply your changes." },
-        ...relaunch ? [{ type: "button", id: "vc-channel-polish-restart", label: "Restart", icon: "icons/Refresh.svg", variant: "secondary", size: "small", action: "restart" } satisfies UiNode] : [],
-    ];
 }
 
 function transformPage(type: ChannelTypeSettingKey): UiNode[] {
@@ -122,7 +114,7 @@ function serverPage(): UiNode[] {
 
 export function renderSettings(): UiNode {
     const page = prefix ? transformPage(prefix) : isServerPage ? serverPage() : globalPage();
-    return { type: "stack", gap: 12, children: [...page, ...restartNotice()] };
+    return { type: "stack", gap: 12, children: page };
 }
 
 export function onSettingsAction(action: string, value?: string) {
@@ -163,9 +155,6 @@ export function onSettingsAction(action: string, value?: string) {
         }
         case "kept":
             if (prefix) setTransforms(prefix, { ...getTransforms(prefix, guildId), keptCharacters: value ?? "" }, guildId);
-            break;
-        case "restart":
-            relaunch?.();
             break;
     }
 }

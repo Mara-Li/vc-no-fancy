@@ -72,11 +72,9 @@ You can also right click on a server (or click its name) and open **Channel Poli
 
 ## Limitations on Phoenix
 
-Phoenix has no Flux stores to patch, so the names are rewritten in the gateway events (`READY`, `GUILD_CREATE`, `CHANNEL_*`, `THREAD_*`) before Phoenix sees them, like CleanChannelName does:
-- A change of settings applies to channels received after a restart (a **Restart** button is in the settings).
-- Phoenix may keep the polished names in its cache until Discord sends the channels again.
-- The polished name is shown while editing a channel. If you save it without changing the name, the original name is sent to Discord.
-- Context menus and the edit protection are Windows only for now (Phoenix limitation).
+Like CleanChannelName, the names are rewritten in the gateway events (`READY`, `GUILD_CREATE`, `CHANNEL_CREATE`, `CHANNEL_UPDATE`, `THREAD_CREATE`, `THREAD_UPDATE`, `THREAD_LIST_SYNC`) before Phoenix sees them.
+
+Context menus are Windows only for now (Phoenix limitation).
 
 ## Compatibility
 

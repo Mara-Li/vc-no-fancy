@@ -123,7 +123,6 @@ export const settings = definePluginSettings({
     },
     pages: {
         type: OptionType.COMPONENT,
-        description: "Changes apply to channels received after a restart.",
         render: renderSettings,
         onAction: onSettingsAction,
     },

@@ -167,23 +167,15 @@ export function transformChannelName(name: string, type: number, guildId?: strin
     return next || name;
 }
 
-// Original names of the channels we renamed, to send them back when a channel is edited
-const originals = new Map<string, { original: string; polished: string; }>();
-
 export function polishChannel(channel: any, guildId?: string): boolean {
     if (!channel || typeof channel.id !== "string" || typeof channel.name !== "string" || !channel.name) return false;
 
     const channelGuildId: string | undefined = channel.guild_id ?? guildId;
-    const polished = isGuildDisabled(channelGuildId)
-        ? channel.name
-        : transformChannelName(channel.name, Number(channel.type) || 0, channelGuildId);
+    if (isGuildDisabled(channelGuildId)) return false;
 
-    if (polished === channel.name) {
-        originals.delete(channel.id);
-        return false;
-    }
+    const polished = transformChannelName(channel.name, Number(channel.type) || 0, channelGuildId);
+    if (polished === channel.name) return false;
 
-    originals.set(channel.id, { original: channel.name, polished });
     channel.name = polished;
     return true;
 }
@@ -196,13 +188,4 @@ export function polishChannels(channels: unknown, guildId?: string): boolean {
         if (polishChannel(channel, guildId)) changed = true;
     }
     return changed;
-}
-
-export function getOriginalName(channelId: string, name: string): string | undefined {
-    const entry = originals.get(channelId);
-    return entry?.polished === name ? entry.original : undefined;
-}
-
-export function clearOriginalNames() {
-    originals.clear();
 }

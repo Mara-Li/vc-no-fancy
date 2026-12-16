@@ -5,13 +5,8 @@
  */
 
 import { addContextMenuItem } from "@api/ContextMenu";
-import { showToast } from "@utils/native";
 
 import { CHANNEL_TYPE_LABELS, getTransforms, GUILD_CHANNEL_TYPE_KEYS, setTransforms, settings, TRANSFORM_KEYS, TRANSFORM_LABELS, updateGuild, withMutuallyExclusiveTransforms } from "./settings";
-
-function applyLater() {
-    showToast?.("Channel Polish: restart to apply the change.", "info");
-}
 
 function guildMenuChildren(guildId: string): Equicord.ContextMenuChildItem[] {
     const { disabled, overrides } = settings.store.guilds?.[guildId] ?? {};
@@ -23,7 +18,6 @@ function guildMenuChildren(guildId: string): Equicord.ContextMenuChildItem[] {
             checked: !disabled,
             onClick() {
                 updateGuild(guildId, { disabled: !disabled });
-                applyLater();
             },
         },
         { type: "separator" },
@@ -40,7 +34,6 @@ function guildMenuChildren(guildId: string): Equicord.ContextMenuChildItem[] {
                     checked: current[key],
                     onClick() {
                         setTransforms(type, withMutuallyExclusiveTransforms({ ...current, [key]: !current[key] }, key), guildId);
-                        applyLater();
                     },
                 })),
             };
@@ -52,7 +45,6 @@ function guildMenuChildren(guildId: string): Equicord.ContextMenuChildItem[] {
             disabled: !overrides,
             onClick() {
                 updateGuild(guildId, { overrides: undefined });
-                applyLater();
             },
         },
     ];

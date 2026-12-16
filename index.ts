@@ -10,7 +10,7 @@ import definePlugin from "@utils/types";
 
 import { registerGuildMenus } from "./guildMenu";
 import { settings } from "./settings";
-import { clearOriginalNames, getOriginalName, polishChannel, polishChannels } from "./utils";
+import { polishChannel, polishChannels } from "./utils";
 
 migratePluginSettings("ChannelPolish", "Channel Polish");
 
@@ -29,12 +29,11 @@ definePlugin({
 
     stop() {
         while (cleanups.length) cleanups.pop()?.();
-        clearOriginalNames();
     },
 
     gatewayBefore: {
         READY(data: any) {
-            let changed = polishChannels(data?.private_channels);
+            let changed = false;
             if (Array.isArray(data?.guilds)) {
                 for (const guild of data.guilds) {
                     if (polishChannels(guild?.channels, guild?.id)) changed = true;
@@ -63,14 +62,5 @@ definePlugin({
         THREAD_LIST_SYNC(data: any) {
             if (polishChannels(data?.threads, data?.guild_id)) return data;
         },
-    },
-
-    // Phoenix shows the polished name while editing a channel: keep the original one if it was not changed
-    onBeforeRestRequest(request) {
-        if (request.method !== "PATCH" || typeof request.body?.name !== "string") return;
-
-        const channelId = /\/channels\/(\d+)(?:\?|$)/.exec(request.url)?.[1];
-        const original = channelId && getOriginalName(channelId, request.body.name);
-        if (original) request.body.name = original;
     },
 });
