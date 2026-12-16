@@ -42,6 +42,7 @@ definePlugin({
     settings,
 
     start() {
+        log.info("ChannelPolish started");
         cleanups.push(...registerGuildMenus());
     },
 
