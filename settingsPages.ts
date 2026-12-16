@@ -35,22 +35,15 @@ function backButton(): UiNode {
 function linkList(rows: { label: string; action: string; }[]): UiNode {
     return {
         type: "stack",
-        border: true,
-        radius: 8,
-        overflowHidden: true,
-        children: rows.map(({ label, action }, i) => ({
-            type: "row",
-            justify: "between",
-            align: "center",
-            paddingX: 16,
-            paddingY: 12,
-            borderTop: i > 0,
-            hover: true,
+        gap: 6,
+        children: rows.map(({ label, action }): UiNode => ({
+            type: "button",
+            id: `vc-channel-polish-${action}`,
+            label,
+            icon: "icons/ChevronSmallRight.svg",
+            variant: "secondary",
+            size: "small",
             action,
-            children: [
-                { type: "text", text: label },
-                { type: "icon", icon: "icons/ChevronSmallRight.svg", color: "muted" },
-            ],
         })),
     };
 }
