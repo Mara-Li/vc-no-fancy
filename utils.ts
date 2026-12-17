@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { forgetOriginal, rememberOriginal } from "./originals";
 import { getTransformsForChannelType, isGuildDisabled, settings } from "./settings";
 
 const FANCY_MAP: Record<string, string> = {};
@@ -174,8 +175,12 @@ export function polishChannel(channel: any, guildId?: string): boolean {
     if (isGuildDisabled(channelGuildId)) return false;
 
     const polished = transformChannelName(channel.name, Number(channel.type) || 0, channelGuildId);
-    if (polished === channel.name) return false;
+    if (polished === channel.name) {
+        forgetOriginal(channel.id);
+        return false;
+    }
 
+    rememberOriginal(channel, channelGuildId);
     channel.name = polished;
     return true;
 }

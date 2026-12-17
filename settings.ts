@@ -121,6 +121,11 @@ export const settings = definePluginSettings({
         description: "Per server settings.",
         default: {} as Record<string, GuildSettings>,
     },
+    appliedSignature: {
+        type: OptionType.CUSTOM,
+        description: "Settings the cached channel names were last computed with.",
+        default: "" as string,
+    },
     pages: {
         type: OptionType.COMPONENT,
         render: renderSettings,
